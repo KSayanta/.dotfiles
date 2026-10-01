@@ -37,6 +37,7 @@ set.inccommand = 'split'
 -- set.winborder = 'rounded'
 set.termguicolors = true
 set.signcolumn = 'yes'
+-- set.statuscolumn = '%s%=%{v:relnum ? v:relnum : v:lnum}%=%s'
 set.textwidth = 90
 set.colorcolumn = '+1'
 set.showmatch = true
@@ -51,9 +52,15 @@ set.conceallevel = 0
 set.concealcursor = ''
 set.lazyredraw = true
 set.synmaxcol = 300
-set.fillchars = 'eob: '
 set.list = false
 set.listchars = 'extends:…,nbsp:␣,precedes:…,tab:>-,eol:↲,space:·'
+
+-- Code foldiing
+set.foldenable = true
+set.foldcolumn = '1'
+set.foldlevel = 99
+set.foldlevelstart = 99
+set.fillchars = 'eob: ,fold: ,foldopen:,foldsep: ,foldclose:'
 
 -- File handling
 set.confirm = true

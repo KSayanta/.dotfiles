@@ -4,6 +4,9 @@ vim.pack.add({
 })
 
 require('gitsigns').setup({
+  numhl = true,
+  signcolumn = true,
+
   signs = {
     add = { text = '┃' },
     change = { text = '┃' },
@@ -58,6 +61,8 @@ require('gitsigns').setup({
     -- Toggles
     map('n', '<leader>tb', gitsigns.toggle_current_line_blame, { desc = '[T]oggle git show [b]lame line' })
     map('n', '<leader>tw', gitsigns.toggle_word_diff, { desc = '[T]oggle git show [w]ord diff' })
+    map('n', '<leader>tn', gitsigns.toggle_numhl, { desc = '[T]oggle git show [n]umber highlight' })
+    map('n', '<leader>tg', gitsigns.toggle_signs, { desc = '[T]oggle git show si[g]ns' })
 
     -- Text object
     map({ 'o', 'x' }, 'ih', gitsigns.select_hunk, { silent = true })

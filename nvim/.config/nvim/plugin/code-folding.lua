@@ -3,12 +3,6 @@ vim.pack.add({
   { src = _G.gh('kevinhwang91/promise-async') },
 })
 
-vim.o.foldenable = true
-vim.o.foldcolumn = '1'
-vim.o.foldlevel = 99
-vim.o.foldlevelstart = 99
-vim.o.fillchars = 'eob: ,fold: ,foldopen:,foldsep: ,foldclose:'
-
 local ftMap = {
   vim = 'indent',
   org = '',
