@@ -13,6 +13,7 @@ local parsers = {
   'gdshader',
   'javascript',
   'json',
+  'kotlin',
   'lua',
   'luadoc',
   'markdown',
@@ -37,11 +38,13 @@ vim.api.nvim_create_autocmd('FileType', {
     local lang = vim.treesitter.language.get_lang(filetype)
 
     if not lang then return end
+    if not vim.api.nvim_buf_is_valid(buf) then return end
     if not vim.treesitter.language.add(lang) then return end
 
     vim.treesitter.start(buf, lang)
 
     local has_indent_query = vim.treesitter.query.get(lang, 'indents') ~= nil
+
     if has_indent_query then vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
   end,
 })

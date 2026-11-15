@@ -7,7 +7,7 @@ require('conform').setup({
     -- Disable "format_on_save lsp_fallback" for languages that don't
     -- have a well standardized coding style. You can add additional
     -- languages here or re-enable it for the disabled ones.
-    local disable_filetypes = { c = true, cpp = true, gdscript = true }
+    local disable_filetypes = { c = true, cpp = true }
     if disable_filetypes[vim.bo[bufnr].filetype] then
       return nil
     else
@@ -24,7 +24,7 @@ require('conform').setup({
   -- External formatters
   formatters_by_ft = {
     css = { 'prettier' },
-    gdscript = { 'gdscript-formatter' },
+    gdscript = { 'gdscript_formatter' },
     html = { 'prettier' },
     javascript = { 'prettier', 'injected' },
     javascriptreact = { 'prettier', 'injected' },
@@ -42,11 +42,15 @@ require('conform').setup({
   },
 
   formatters = {
-    -- odinfmt = {
-    --   command = 'odinfmt',
-    --   args = { '-stdin' },
-    --   stdin = true,
-    -- },
+    odinfmt = {
+      append_args = { '-stdin' },
+    },
+
+    gdscript_formatter = {
+      command = 'gdscript-formatter',
+      args = { '--reorder-code' },
+    },
+
     injected = {
       options = {
         -- Set to true to ignore errors

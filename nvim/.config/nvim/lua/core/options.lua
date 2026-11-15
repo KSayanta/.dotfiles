@@ -55,7 +55,7 @@ set.synmaxcol = 300
 set.list = false
 set.listchars = 'extends:…,nbsp:␣,precedes:…,tab:>-,eol:↲,space:·'
 
--- Code foldiing
+-- Code folding
 set.foldenable = true
 set.foldcolumn = '1'
 set.foldlevel = 99

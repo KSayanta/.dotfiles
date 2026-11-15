@@ -12,13 +12,16 @@ local servers = {
   'cssls',
   'cssmodules_ls',
   'emmet_language_server',
-  'html',
   'emmylua_ls',
+  'html',
+  'jsonls',
+  'kotlin_lsp',
   'marksman',
   'ols',
   'svelte',
   'tailwindcss',
   'tsc',
+  'vue_ls',
   'zls',
 }
 

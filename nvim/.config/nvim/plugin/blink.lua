@@ -59,8 +59,8 @@ require('blink.cmp').setup({
           return vim.tbl_contains(enabled_filetypes, filetype)
         end,
       },
-      snippets = { max_items = 3, score_offset = 100 },
-      lsp = { max_items = 4 },
+      snippets = { max_items = 1, score_offset = 100 },
+      -- lsp = { max_items = 4 },
     },
     -- End providers
   },
