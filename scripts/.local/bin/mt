@@ -1,0 +1,165 @@
+#!/usr/bin/env bash
+
+# Mounts and unmounts gocryptfs compatible encrypted folders
+# Requires folder location and mount point defined in the following vars
+
+CRYPT_DIRS=("$HOME/Sync/video/LibDB" "$HOME/Database/ObsidianDBCrypt")
+MOUNT_POINTS=("$HOME/_temp/video" "$HOME/Database/ObsidianDB/notes")
+
+set -euo pipefail
+command="${1:-}"
+
+usage() {
+  echo "Usage: $(basename "$0") {open|close|list} [id]"
+}
+
+mount_luks() {
+  # Get all drives
+  lsblkoutput="$(lsblk -rpo "uuid,name,type,size,label,mountpoint,fstype")"
+
+  # Get all luks drives
+  allluks="$(echo "${lsblkoutput}" | grep crypto_LUKS)"
+
+  # Get all decrypted luks drives uuid
+  decryptedluks="$(find /dev/disk/by-id/ -maxdepth 1 -name 'dm-uuid-CRYPT-LUKS2-*' | sed "s|.*LUKS2-||;s|-.*||")"
+
+  # Get only luks drives that are not decrypted
+  unopenedluks="$(echo ${allluks} | while read -r uuid name type size label mountpoint fstype; do
+    uuid="${uuid//-}"
+    [ -n "$decryptedluks" ] && for openuuid in $decryptedluks; do
+      [ "$uuid" = "$openuuid" ] && break 1
+    done && continue 1
+    echo "$name"
+  done)"
+
+  test -n "$unopenedluks"
+
+  # Display a list of unopend luks drive
+  num=0
+  devices=()
+  echo "Select which one: "
+  while read -r drive; do
+    echo "$((num += 1))) $drive"
+    devices+=("$drive")
+  done <<< "$unopenedluks"
+
+  read -r driveno
+  test -n "$driveno"
+
+  # Select drive and mount name
+  driveindex="$((driveno - 1))"
+  selected="${devices[$driveindex]}"
+  mountname="luks_usb$driveindex"
+
+  test -n "$selected"
+
+  sudo cryptsetup open "$selected" "$mountname"
+
+  # Check if now decrypted.
+  test -b "/dev/mapper/$mountname"
+
+  mountpoint="/media/luks_usb$driveindex"
+
+  if [[ ! -d "$mountpoint" ]]; then
+    (mkdir -p "$mountpoint" 2>/dev/null || sudo -A mkdir -p "$mountpoint")
+  fi
+
+  sudo mount "/dev/mapper/$mountname" "$mountpoint"
+
+  echo "$selected mounted to $mountpoint"
+}
+
+unmount_luks() {
+  lsblkoutput="$(lsblk -nrpo "name,type,size,mountpoint")"
+  mounteddrives="$(echo "$lsblkoutput" | awk '($2=="crypt")&&$4!~/\/boot|\/home$|SWAP/&&length($4)>1{printf "%s (%s)\n",$4,$3}')"
+
+  num=0
+  devices=()
+  echo "Select which one: "
+  while read -r drive; do
+    echo "$((num += 1))) $drive"
+    devices+=("$drive")
+  done <<< "$mounteddrives"
+
+  read -r driveno
+  test -n "$driveno"
+
+  # Select drive and unmount
+  driveindex="$((driveno - 1))"
+  selected="${devices[${driveindex}]}"
+  selected="${selected%% *}"
+
+  test -n "$selected"
+
+  sudo umount -l "/${selected#*/}"
+  
+  # Close the chosen decrypted drive
+  cryptid="$(echo "$lsblkoutput" | grep "/${selected#*/}$")"
+  cryptid="${cryptid%% *}"
+
+  test -b /dev/mapper/"${cryptid##*/}"
+
+  sudo cryptsetup close "${cryptid##*/}"
+  
+  echo "Device dencryption closed." "Drive is now securely locked again."
+}
+
+case "$command" in
+  open)
+    id="${2:-}"
+
+    if [[ -z "$id" ]]; then
+      # echo "Error: open requires an ID" >&2
+      mount_luks
+      exit
+    fi
+
+    if [[ "$id" -le 0 ]] || [[ "$id" -gt "${#CRYPT_DIRS[@]}" ]]; then
+      echo "Error: index out of bounds" >&2
+      exit 1
+    fi
+
+    idx=$((id - 1))
+
+    echo "Opening: ${CRYPT_DIRS[$idx]}"
+    gocryptfs ${CRYPT_DIRS[$idx]} ${MOUNT_POINTS[$idx]}
+    ;;
+  close)
+    id="${2:-}"
+
+    if [[ -z "$id" ]]; then
+      # echo "Error: close requires an ID" >&2
+      unmount_luks
+      exit
+    fi
+
+    if [[ "$id" -le 0 ]] || [[ "$id" -gt "${#MOUNT_POINTS[@]}" ]]; then
+      echo "Error: index out of bounds" >&2
+      exit 1
+    fi
+
+    idx=$((id - 1))
+
+    fusermount3 -u ${MOUNT_POINTS[$idx]}
+    ;;
+  list)
+    idx=1
+    for ITEM in "${CRYPT_DIRS[@]}"; do
+      echo "$idx) $ITEM ==> ${MOUNT_POINTS[$((idx - 1))]}"
+      idx=$((idx + 1))
+    done
+    ;;
+  help|-h|--help)
+    usage
+    ;;
+  "")
+    usage
+    exit 1
+    ;;
+  *)
+    echo "Unknown command: $command" >&2
+    usage
+    exit 1
+  ;;
+esac
+

@@ -1,0 +1,14 @@
+#!/bin/bash
+
+INTERVAL=0.01
+CLICK_NO=$1
+
+echo "Auto-clicker started. Press Ctrl+C to stop."
+
+while true; do
+    # NUMLOCK_STATUS=$(numlockx status)
+    # if [[ "$NUMLOCK_STATUS" == "on" ]]; then
+    # fi
+    xdotool click $CLICK_NO
+    sleep $INTERVAL
+done   

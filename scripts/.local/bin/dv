@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+
+OUT_DIR=$HOME/Videos
+URL=$1
+
+yt-dlp --js-runtimes node --sponsorblock-remove=all \
+       -P $OUT_DIR -o '%(channel)s/%(title)s_[%(id)s].%(ext)s' \
+       -f 'bv+ba' $URL

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+
+name=$(basename "$0")
+
+if [ $# -lt 2 ]; then
+    echo "Usage: $name <instagram_url> <user_name>"
+    exit 1
+fi
+
+POST_URL=$1
+USER=$2
+SESSION_DIR="~/.config/instaloader/session-$USER"
+PATTERN="(https?://)?(www\.)?instagram\.com(/[^/]+)?\/(p|reel)\/([A-Za-z0-9_-]+)/?"
+
+if [[ $POST_URL =~ $PATTERN ]]; then
+  POST_ID=${BASH_REMATCH[5]}
+  instaloader --login="$USER" --dirname-pattern={profile} --no-captions --no-metadata-json -- -"$POST_ID"
+else
+  echo "Not an instagram link"
+  exit 1
+fi

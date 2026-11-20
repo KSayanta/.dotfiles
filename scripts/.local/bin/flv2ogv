@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+for file in *.flv; do
+  ffmpeg -i "$file" -c:v libtheora -q:v 6 -c:a libvorbis -q:a 5 "${file%.flv}.ogv"
+done

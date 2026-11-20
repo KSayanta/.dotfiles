@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+SOURCE=$1
+
+ffmpeg -i "$SOURCE" \
+  -map 0:v:0 -map 0:a? \
+  -vf "fps=24000/1001" \
+  -c:v libx264 \
+  -preset medium \
+  -crf 18 \
+  -pix_fmt yuv420p \
+  -profile:v high \
+  -movflags +faststart \
+  -c:a aac -b:a 192k \
+  "${SOURCE%.mkv}.mp4"

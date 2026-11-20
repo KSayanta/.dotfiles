@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+for file in *.flv; do
+  ffmpeg -i "$file" -c:v libx264 -crf 19 -c:a aac "${file%.flv}.mp4"
+done

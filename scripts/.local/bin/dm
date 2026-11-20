@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+OUT_DIR=$HOME/Music
+URL=$1
+
+
+yt-dlp --js-runtimes node --sponsorblock-remove=all \
+       -P $OUT_DIR -o '%(title)s.%(ext)s' -x \
+       --embed-thumbnail --convert-thumbnails jpg \
+       --ppa "ffmpeg: -c:v mjpeg -vf crop=\"'if(gt(ih,iw),iw,ih)':'if(gt(iw,ih),ih,iw)'\"" \
+       --audio-format mp3 --audio-quality 128k $URL
