@@ -6,6 +6,13 @@ require('mini.pairs').setup()
 
 require('mini.indentscope').setup()
 
+-- Disable mini.indentscope on alpha buffer
+local f = function(args)
+  local buf = vim.bo[args.buf].buftype
+  if buf == 'nofile' then vim.b[args.buf].miniindentscope_disable = true end
+end
+vim.api.nvim_create_autocmd('FileType', { callback = f })
+
 -- MINI Icons
 if vim.g.have_nerd_font then
   require('mini.icons').setup()
