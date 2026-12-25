@@ -1,0 +1,4 @@
+font-size               = 14
+theme                   = Solarized Osaka Night
+term                    = xterm-256color
+# custom-shader           = crt-shader.ghsl
